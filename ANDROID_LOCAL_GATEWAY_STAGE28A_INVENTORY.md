@@ -36,3 +36,6 @@ This slice deliberately does not pretend to preserve the desktop member/browser 
 - The app can start and stop its local runtime without a foreground UI race.
 - A real provider response is verified on the physical device.
 - Unsupported desktop-only features return explicit, user-readable errors.
+
+## Baseline verification
+The Stage 27 Android gateway test command was run against the source archive in the working environment: **76 tests passed, 0 failed**. These tests verify the existing remote-gateway boundary and renderer contracts; they do not prove an on-device Gateway exists or that AI chat works.
