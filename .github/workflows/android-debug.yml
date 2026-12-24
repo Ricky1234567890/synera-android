@@ -27,6 +27,9 @@ jobs:
       - name: Apply Android on-device AI runtime overlay
         run: python3 android-local-runtime/apply.py
 
+      - name: Inspect original Android and chat integration points
+        run: python3 android-local-runtime/inspect_source.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -78,6 +81,13 @@ jobs:
       - name: Verify APK package
         working-directory: synera-0.4.1/android-port
         run: bash scripts/verify-debug-apk.sh app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synera-stage30-source-inspection
+          path: stage30-source-inspection.txt
+          if-no-files-found: error
+          retention-days: 14
 
       - uses: actions/upload-artifact@v4
         with:
