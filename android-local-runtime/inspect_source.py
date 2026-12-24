@@ -26,24 +26,24 @@ for base in roots:
             files.add(p)
 
 secret_patterns = [
-    re.compile(r'(?i)(api[_-]?key|access[_-]?token|password|secret)(\\s*[:=]\\s*)["\\'][^"\\']+["\\']'),
-    re.compile(r'(?i)(Bearer\\s+)[A-Za-z0-9._~+/-]+=*'),
+    re.compile(r"(?i)(api[_-]?key|access[_-]?token|password|secret)(\s*[:=]\s*)[\"'][^\"']+[\"']"),
+    re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/-]+=*"),
 ]
 with out.open("w", encoding="utf-8") as f:
-    f.write("SYNERA STAGE 30 SOURCE INSPECTION\\n")
-    f.write("Generated from the Stage27 archive after applying the Android overlay.\\n")
-    f.write("Only selected Android, renderer, and persistence-related source files are included.\\n\\n")
+    f.write("SYNERA STAGE 30 SOURCE INSPECTION\n")
+    f.write("Generated from the Stage27 archive after applying the Android overlay.\n")
+    f.write("Only selected Android, renderer, and persistence-related source files are included.\n\n")
     for p in sorted(files):
         try:
             content = p.read_text(encoding="utf-8", errors="replace")
         except Exception as e:
-            f.write(f"\\n===== {p} [READ ERROR: {e}] =====\\n")
+            f.write(f"\n===== {p} [READ ERROR: {e}] =====\n")
             continue
         content = content[:50000]
         for pattern in secret_patterns:
-            content = pattern.sub(r"\\1\\2[REDACTED]", content)
-        f.write(f"\\n===== {p} ({len(content)} chars shown) =====\\n")
+            content = pattern.sub(r"\1\2[REDACTED]", content)
+        f.write(f"\n===== {p} ({len(content)} chars shown) =====\n")
         f.write(content)
-        f.write("\\n")
-    f.write(f"\\nTOTAL_SELECTED_FILES={len(files)}\\n")
+        f.write("\n")
+    f.write(f"\nTOTAL_SELECTED_FILES={len(files)}\n")
 print(f"Created {out} with {len(files)} selected source files.")
