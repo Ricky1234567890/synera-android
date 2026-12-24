@@ -1,0 +1,75 @@
+name: Build Synera Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SYNERA_0.4.1_ANDROID_PORTING_STAGE27.zip'
+      - '.github/workflows/android-debug.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract Synera source archive
+        run: |
+          test -f SYNERA_0.4.1_ANDROID_PORTING_STAGE27.zip
+          unzip -q SYNERA_0.4.1_ANDROID_PORTING_STAGE27.zip -d .
+          test -d synera-0.4.1/android-port
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test Android gateway boundary
+        working-directory: synera-0.4.1
+        run: node --test android-port/gateway-server/*.test.js src-tauri/runtime/gateway/android-roster-store.test.js src-tauri/runtime/gateway/android-event-hub.test.js src-tauri/runtime/gateway/android-gateway-host.test.js
+
+      - name: Check JavaScript syntax
+        working-directory: synera-0.4.1
+        run: |
+          node --check src-tauri/runtime/main.js
+          node --check src-tauri/runtime/engine.js
+          node --check src-tauri/runtime/gateway/android-roster-store.js
+          node --check src-tauri/runtime/gateway/android-event-hub.js
+          node --check src-tauri/runtime/gateway/android-gateway-server.js
+          node --check src-tauri/runtime/gateway/android-gateway-host.js
+          node --check renderer/engine.js
+          node --check renderer/tauri-bridge.js
+          node --check android-port/app/src/main/assets/renderer/android-host.js
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: synera-0.4.1/android-port
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK package
+        working-directory: synera-0.4.1/android-port
+        run: bash scripts/verify-debug-apk.sh app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synera-android-debug
+          path: |
+            synera-0.4.1/android-port/app/build/outputs/apk/debug/app-debug.apk
+            synera-0.4.1/android-port/app/build/outputs/apk/debug/verification.txt
+          if-no-files-found: error
+          retention-days: 14
