@@ -6,6 +6,7 @@ on:
     paths:
       - 'SYNERA_0.4.1_ANDROID_PORTING_STAGE27*.zip'
       - '.github/workflows/android-debug.yml'
+      - 'android-local-runtime/**'
 
 permissions:
   contents: read
@@ -22,6 +23,9 @@ jobs:
           test -n "$archive"
           unzip -q "$archive" -d .
           test -d synera-0.4.1/android-port
+
+      - name: Apply Android on-device AI runtime overlay
+        run: python3 android-local-runtime/apply.py
 
       - uses: actions/setup-node@v4
         with:
