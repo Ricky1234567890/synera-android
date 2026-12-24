@@ -40,8 +40,8 @@ with out.open("w", encoding="utf-8") as f:
             f.write(f"\n===== {p} [READ ERROR: {e}] =====\n")
             continue
         content = content[:50000]
-        for pattern in secret_patterns:
-            content = pattern.sub(r"\1\2[REDACTED]", content)
+        content = secret_patterns[0].sub(r"\\g<1>\\g<2>[REDACTED]", content)
+        content = secret_patterns[1].sub(r"\\g<1>[REDACTED]", content)
         f.write(f"\n===== {p} ({len(content)} chars shown) =====\n")
         f.write(content)
         f.write("\n")
