@@ -153,17 +153,47 @@ class LocalAiRuntime(private val vault: SecureVault) {
 ''')
 
 js = bridge.read_text()
-if "Konfigurasi AI lokal" not in js:
-    js += """
-window.addEventListener('DOMContentLoaded', () => {
-  const button = document.createElement('button');
-  button.type = 'button'; button.textContent = 'AI Lokal';
-  button.setAttribute('aria-label', 'Konfigurasi dan uji AI lokal');
-  button.style.cssText = 'position:fixed;right:12px;top:58px;z-index:2147483000;padding:8px 12px;border:1px solid #52627a;border-radius:10px;background:#234b83;color:#fff;font:600 12px sans-serif;box-shadow:0 2px 12px #0005';
-  button.addEventListener('click', () => window.SyneraAndroid?.configureLocalAI());
-  document.body.appendChild(button);
-});
+start = js.find("/* SYNERA_LOCAL_AI_BUTTON */")
+if start >= 0:
+    js = js[:start].rstrip()
+js += r"""
+/* SYNERA_LOCAL_AI_BUTTON */
+(() => {
+  const installSyneraLocalAiButton = () => {
+    if (!document.body) return false;
+    if (document.getElementById('synera-local-ai-button')) return true;
+    const button = document.createElement('button');
+    button.id = 'synera-local-ai-button';
+    button.type = 'button';
+    button.textContent = 'AI Lokal';
+    button.setAttribute('aria-label', 'Konfigurasi dan uji AI lokal');
+    button.style.cssText = 'position:fixed;right:14px;top:118px;z-index:2147483647;padding:9px 14px;border:1px solid #7186a8;border-radius:10px;background:#234b83;color:#fff;font:600 13px sans-serif;box-shadow:0 2px 12px #0008;cursor:pointer';
+    button.addEventListener('click', () => {
+      const bridge = window.SyneraAndroid;
+      if (bridge && typeof bridge.configureLocalAI === 'function') {
+        bridge.configureLocalAI();
+      } else {
+        window.alert('Jembatan AI Lokal Android belum tersedia. Silakan kirim laporan ini.');
+      }
+    });
+    document.body.appendChild(button);
+    return true;
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installSyneraLocalAiButton, { once: true });
+  } else {
+    installSyneraLocalAiButton();
+  }
+  const observer = new MutationObserver(() => {
+    if (installSyneraLocalAiButton()) observer.disconnect();
+  });
+  const beginObserve = () => {
+    if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true });
+  };
+  beginObserve();
+  setTimeout(() => observer.disconnect(), 10000);
+})();
 """
-    bridge.write_text(js)
+bridge.write_text(js)
 
 print("Applied Android local AI provider overlay.")
