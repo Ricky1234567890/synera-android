@@ -159,9 +159,14 @@ if start >= 0:
 js += r"""
 /* SYNERA_LOCAL_AI_BUTTON */
 (() => {
+  // This file is also loaded by Node-based tests; skip DOM injection outside a browser.
+  if (typeof window === 'undefined' || typeof document === 'undefined' ||
+      typeof document.createElement !== 'function' ||
+      typeof document.addEventListener !== 'function') return;
   const installSyneraLocalAiButton = () => {
-    if (!document.body) return false;
-    if (document.getElementById('synera-local-ai-button')) return true;
+    if (!document.body || typeof document.body.appendChild !== 'function') return false;
+    if (typeof document.getElementById === 'function' &&
+        document.getElementById('synera-local-ai-button')) return true;
     const button = document.createElement('button');
     button.id = 'synera-local-ai-button';
     button.type = 'button';
@@ -184,14 +189,7 @@ js += r"""
   } else {
     installSyneraLocalAiButton();
   }
-  const observer = new MutationObserver(() => {
-    if (installSyneraLocalAiButton()) observer.disconnect();
-  });
-  const beginObserve = () => {
-    if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true });
-  };
-  beginObserve();
-  setTimeout(() => observer.disconnect(), 10000);
+
 })();
 """
 bridge.write_text(js)
